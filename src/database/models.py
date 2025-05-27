@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger
+from sqlalchemy import BigInteger,String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -14,6 +14,7 @@ class User(Base):
 
     id: Mapped[int]=mapped_column(primary_key=True)
     user_id = mapped_column(BigInteger)
+    market: Mapped[str] = mapped_column(String)
 
 async def async_main():
     async with engine.begin() as conn:
