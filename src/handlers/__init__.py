@@ -1,8 +1,10 @@
 from .users.commands import commands_router
 from .admins.adminCommands import admin_router
+from .admins.productsHandler import products_router
 
 routers_list=[
     admin_router,
+    products_router,
     commands_router
 ]
 
