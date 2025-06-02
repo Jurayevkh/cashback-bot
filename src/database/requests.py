@@ -1,7 +1,8 @@
 from database.models import async_session
-from database.models import User
+from database.models import User, Products
 from sqlalchemy import select
 
+# -------- Users ---------
 
 async def set_user(user_id):
     async with async_session() as session:
@@ -10,3 +11,35 @@ async def set_user(user_id):
         if not user:
             session.add(User(user_id=user_id))
             await session.commit()
+        
+async def getAll_users():
+    async with async_session() as session:
+        result = await session.execute(select(User))
+        users = result.scalars().all()
+        return users
+
+# ------- This part for products ------------
+
+async def getAll_products():
+    async with async_session() as session:
+        result = await session.execute(select(Products))
+        products = result.scalars().all()
+        return products
+
+async def addProduct(product_name: str):
+    async with async_session() as session:
+        product = await session.scalar(select(Products).where(Products.product_name == product_name))
+
+        if not product:
+            session.add(Products(product_name = product_name))
+            await session.commit()
+
+async def deleteProduct(product_id: int) -> bool:
+    async with async_session() as session:
+        product=await session.scalar(select(Products).where(Products.id==product_id))
+
+        if product:
+            session.delete(product)
+            await session.commit()
+            return True
+        return False
