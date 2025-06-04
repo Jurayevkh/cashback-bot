@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger,String
+from sqlalchemy import Column,BigInteger,String,Integer, CheckConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -14,6 +14,12 @@ class User(Base):
 
     id: Mapped[int]=mapped_column(primary_key=True)
     user_id = mapped_column(BigInteger)
+    language = Column(String, default="uzb")
+    cashback_sum = Column(Integer, default=0)
+
+    __table_args__ = (
+        CheckConstraint('cashback_sum >= 0', name='check_cashback_non_negative'),
+    )
     
 class Products(Base):
     __tablename__= "products"
