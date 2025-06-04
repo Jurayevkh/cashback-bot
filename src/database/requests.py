@@ -4,13 +4,23 @@ from sqlalchemy import select
 
 # -------- Users ---------
 
-async def set_user(user_id):
+async def set_user(user_id) -> bool:
     async with async_session() as session:
         user=await session.scalar(select(User).where(User.user_id == user_id))
 
         if not user:
             session.add(User(user_id=user_id))
             await session.commit()
+            return True
+        return False
+    
+async def getUser_byId(user_id: int):
+    async with async_session() as session:
+        user=await session.scalar(select(User).where(User.user_id==user_id))
+
+        if user:
+            return user
+        return False
         
 async def getAll_users():
     async with async_session() as session:
