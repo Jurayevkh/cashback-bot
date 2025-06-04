@@ -20,6 +20,14 @@ async def getAll_users():
 
 # ------- This part for products ------------
 
+async def getProduct_byId(id: int):
+    async with async_session() as session:
+        product = await session.scalar(select(Products).where(Products.id==id))
+
+        if product:
+            return product
+        return False
+
 async def getAll_products():
     async with async_session() as session:
         result = await session.execute(select(Products))
@@ -39,7 +47,7 @@ async def deleteProduct(product_id: int) -> bool:
         product=await session.scalar(select(Products).where(Products.id==product_id))
 
         if product:
-            session.delete(product)
+            await session.delete(product)
             await session.commit()
             return True
         return False
