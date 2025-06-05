@@ -1,10 +1,18 @@
-from aiogram import Router, F
+import asyncio
+import uuid
+
+from aiogram import Router, F, Bot
 from aiogram.types import Message, ReplyKeyboardRemove
+from aiogram.types import InlineKeyboardMarkup,InlineKeyboardButton
 from aiogram.fsm.context import FSMContext
 from aiogram.filters import StateFilter
 from keyboards.default.marketsKeyboard import markets
 
+from data.config import ADMINS
+
 cashback_router=Router()
+
+message_store={}
 
 @cashback_router.message(F.text=="Keshbek olish 💵")
 async def get_cashback(message:Message, state:FSMContext):
@@ -18,9 +26,22 @@ async def get_market(message:Message, state: FSMContext):
     await state.set_state("screenshot")
 
 @cashback_router.message(StateFilter("screenshot"), F.photo)
-async def get_screenshot(message:Message, state:FSMContext):
+async def get_screenshot(message:Message, state:FSMContext, bot:Bot):
     await state.clear()
-    await message.answer("Rasm qabul qilindi!")
+
+    
+    checkKeyboards=InlineKeyboardMarkup(inline_keyboard=[
+        [
+        InlineKeyboardButton(text="Tekshirildi ✅", callback_data="acceptReview"),
+        InlineKeyboardButton(text="Bekor qilish ❌", callback_data="rejectReview"),
+        ],
+    ])
+
+    for admin in ADMINS:
+        await bot.forward_message(chat_id=admin, from_chat_id=message.chat.id, message_id=message.message_id)
+        await bot.send_message(chat_id=admin,text="Yangi sharh keldi", reply_markup=checkKeyboards)
+        await asyncio.sleep(0.05)
+    await message.answer("Rasm qabul qilindi!\n\nSharhingiz ko'rib chiqishga yuborildi.\nTekshirib bo'lgach keshbek qaytariladi.")
 
 @cashback_router.message(StateFilter("screenshot"))
 async def ignore_other_messages(message:Message):
