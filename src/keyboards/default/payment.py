@@ -1,7 +1,7 @@
 from aiogram.types import ReplyKeyboardMarkup,KeyboardButton
 
 withdraw=ReplyKeyboardMarkup(keyboard=[
-    [KeyboardButton(text="Pullarni yechib olish 🏧")]
+    [KeyboardButton(text="Pullarni yechish 🏧")]
 ]
 ,resize_keyboard=True)
 
