@@ -7,8 +7,8 @@ from aiogram.types import Message, CallbackQuery, InlineKeyboardButton, InlineKe
 from aiogram.fsm.context import FSMContext
 from aiogram.filters import StateFilter
 import database.requests as request
-from keyboards.default.payment import withdraw, cancel
-from keyboards.inline.card import checkCard
+from keyboards.default.payment import withdraw
+from keyboards.default.payment import cancel, checkCard
 from keyboards.default.mainMenu import mainMenu
 
 from data.config import ADMINS
@@ -34,7 +34,8 @@ async def withdraw_money(message:Message, state:FSMContext):
 
 @account_router.message(F.text=="Bekor qilish ❌", StateFilter("card_number"))
 async def cancel_withdrawing(message:Message, state:FSMContext):
-    await message.answer("Bekor qilindi ❌", reply_markup=mainMenu)
+    await message.delete()
+    await message.answer("Bekor qilindi ❌",reply_markup=mainMenu)
     await state.clear()
 
 @account_router.message(F.text.func(lambda text: re.fullmatch(card_regex, text)), StateFilter("card_number"))
@@ -42,19 +43,18 @@ async def get_card_number(message:Message, state:FSMContext):
     await message.answer(f"{message.text} bu karta aniq siznikimi?", reply_markup=checkCard)
     await state.update_data(card_number=message.text)
 
-@account_router.callback_query(F.data=="confirm")
-async def confirm_card(callback:CallbackQuery, state:FSMContext, bot:Bot):
+@account_router.message(F.text=="Ha ✅")
+async def confirm_card(message:Message, state:FSMContext, bot:Bot):
     data=await state.get_data()
     card_number=data.get("card_number")
-    profile= await request.getUser_byId(callback.from_user.id)
+    profile= await request.getUser_byId(message.from_user.id)
 
-    await callback.message.delete()
-    await callback.message.answer(f"{card_number} kartangiz qabul qilindi!", reply_markup=mainMenu)
+    await message.delete()
     await state.clear()
 
     unique_id = str(uuid.uuid4())[:8]
 
-    # message_store[unique_id] = (message.message_id, message.chat.id, message.from_user.id)
+    message_store[unique_id] = (message.from_user.id)
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -64,18 +64,17 @@ async def confirm_card(callback:CallbackQuery, state:FSMContext, bot:Bot):
         ]
     )
     for admin in ADMINS:
-        # await bot.forward_message(chat_id=admin, from_chat_id=message.chat.id, message_id=message.message_id)
-        text=f"""<a href=\"tg://user?id={callback.from_user.id}\">{callback.from_user.full_name}</a> {profile.cashback_sum} so'm keshbek olmoqchi.\nKarta raqam: {card_number}"""
+        text=f"""<a href=\"tg://user?id={message.from_user.id}\">{message.from_user.full_name}</a> {profile.cashback_sum} so'm keshbek olmoqchi.\nKarta raqam: {card_number}"""
         await bot.send_message(chat_id=admin,text=text, reply_markup=keyboard)
         await asyncio.sleep(0.05)
-    await callback.message.reply("Keshbekingiz jarayonda. Ko'rib chiqilgach keshbek sizga yuboriladi.")
+    await message.answer(f"{card_number} kartangiz qabul qilindi!\nKeshbekingiz jarayonda. Ko'rib chiqilgach keshbek sizga yuboriladi.", reply_markup=mainMenu)
 
 
 
-@account_router.callback_query(F.data=="decline")
-async def decline_card(callback:CallbackQuery, state:FSMContext):
-    await callback.message.delete()
-    await callback.message.answer("Bekor qilindi ❌", reply_markup=mainMenu)
+@account_router.message(F.data=="Yo'q ❌")
+async def decline_card(message:Message, state:FSMContext):
+    await message.delete()
+    await message.answer("Bekor qilindi ❌", reply_markup=mainMenu)
     await state.clear()
 
 @account_router.message(StateFilter("card_number"))
