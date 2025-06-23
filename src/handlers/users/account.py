@@ -54,7 +54,7 @@ async def confirm_card(message:Message, state:FSMContext, bot:Bot):
 
     unique_id = str(uuid.uuid4())[:8]
 
-    message_store[unique_id] = (message.from_user.id)
+    message_store[unique_id] = (message.chat.id, message.from_user.id)
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -68,7 +68,6 @@ async def confirm_card(message:Message, state:FSMContext, bot:Bot):
         await bot.send_message(chat_id=admin,text=text, reply_markup=keyboard)
         await asyncio.sleep(0.05)
     await message.answer(f"{card_number} kartangiz qabul qilindi!\nKeshbekingiz jarayonda. Ko'rib chiqilgach keshbek sizga yuboriladi.", reply_markup=mainMenu)
-
 
 
 @account_router.message(F.data=="Yo'q ❌")
