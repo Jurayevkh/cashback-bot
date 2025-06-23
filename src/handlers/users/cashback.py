@@ -1,4 +1,5 @@
 import asyncio
+import uuid
 
 from aiogram import Router, F, Bot
 from aiogram.types import Message
@@ -36,11 +37,14 @@ async def cancel_screenshot(message:Message, state:FSMContext):
 async def get_screenshot(message:Message, state:FSMContext, bot:Bot):
     await state.clear()
 
+    unique_id = str(uuid.uuid4())[:8]
+
+    message_store[unique_id] = (message.chat.id, message.from_user.id)
     
     checkKeyboards=InlineKeyboardMarkup(inline_keyboard=[
         [
-        InlineKeyboardButton(text="Tekshirildi ✅", callback_data="acceptReview"),
-        InlineKeyboardButton(text="Bekor qilish ❌", callback_data="rejectReview"),
+        InlineKeyboardButton(text="Tekshirildi ✅", callback_data=f"acceptReview_{unique_id}"),
+        InlineKeyboardButton(text="Bekor qilish ❌", callback_data=f"rejectReview_{unique_id}"),
         ],
     ])
 
