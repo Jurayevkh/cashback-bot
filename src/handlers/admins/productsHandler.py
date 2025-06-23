@@ -26,7 +26,7 @@ async def cancel_adding_product(callback:CallbackQuery, state:FSMContext):
 
 @products_router.message(StateFilter("product_name"))
 async def receive_product_name(message:Message, state:FSMContext):
-    result = await request.addProduct(message.text)
+    await request.addProduct(message.text)
     await message.answer("Mahsulot qo'shildi ✅")
     
     await show_products(message)
