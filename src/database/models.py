@@ -16,6 +16,7 @@ class User(Base):
     user_id = mapped_column(BigInteger)
     language = Column(String, default="uzb")
     cashback_sum = Column(Integer, default=0)
+    process_money = Column(Integer, default=0)
 
     __table_args__ = (
         CheckConstraint('cashback_sum >= 0', name='check_cashback_non_negative'),

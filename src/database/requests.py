@@ -27,6 +27,38 @@ async def getAll_users():
         result = await session.execute(select(User))
         users = result.scalars().all()
         return users
+    
+# ------- This part for account ------------
+
+async def update_process(user_id: int, sum:int, operation: str):
+    async with async_session() as session:
+        user = await session.scalar(select(User).where(User.user_id==user_id))
+
+        if user:
+            if operation == "add":
+                user.process_money += sum
+            elif operation == "withdraw":
+                if user.process_money >= sum:
+                    user.process_money -= sum
+            await session.commit()
+            return user
+        return None
+
+async def update_cashback_sum(user_id: int, sum: int = 0, operation: str = "add"):
+    async with async_session() as session:
+        user = await session.scalar(select(User).where(User.user_id == user_id))
+
+        if user:
+            if operation == "add":
+                user.cashback_sum += sum
+            elif operation == "withdraw":
+                user.cashback_sum = 0
+            else:
+                raise ValueError("Invalid operation. Use 'add' or 'withdraw'.")
+            
+            await session.commit()
+            return user
+        return None
 
 # ------- This part for products ------------
 
