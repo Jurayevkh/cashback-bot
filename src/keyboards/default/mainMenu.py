@@ -1,9 +1,14 @@
-from aiogram.types import ReplyKeyboardMarkup,KeyboardButton
+from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
+from utils.localization import get_translation
 
-mainMenu=ReplyKeyboardMarkup(keyboard=[
-    [
-        KeyboardButton(text="Keshbek olish 💵"),
-        KeyboardButton(text="Hisobim 💳")
-    ],
-]
-,resize_keyboard=True)
+def get_main_menu(lang: str) -> ReplyKeyboardMarkup:
+   
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [
+                KeyboardButton(text=get_translation("get_cashback", lang)),
+                KeyboardButton(text=get_translation("my_account", lang))
+            ],
+        ],
+        resize_keyboard=True
+    )
