@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 # -------- Users ---------
 
-async def set_user(user_id) -> bool:
+async def set_user(user_id):
     async with async_session() as session:
         user=await session.scalar(select(User).where(User.user_id == user_id))
 
@@ -12,7 +12,7 @@ async def set_user(user_id) -> bool:
             session.add(User(user_id=user_id))
             await session.commit()
             return True
-        return False
+        return user
     
 async def getUser_byId(user_id: int):
     async with async_session() as session:
@@ -59,6 +59,33 @@ async def update_cashback_sum(user_id: int, sum: int = 0, operation: str = "add"
             await session.commit()
             return user
         return None
+
+async def update_user_language(user_id: int, lang_code: str):
+    async with async_session() as session:
+        user = await session.scalar(select(User).where(User.user_id == user_id))
+        if user:
+            user.language = lang_code
+            await session.commit()
+            return True
+        return False
+
+async def update_user_name(user_id: int, name: str):
+    async with async_session() as session:
+        user = await session.scalar(select(User).where(User.user_id == user_id))
+        if user:
+            user.name = name
+            await session.commit()
+            return True
+        return False
+
+async def update_user_phone(user_id: int, phone_number: str):
+    async with async_session() as session:
+        user = await session.scalar(select(User).where(User.user_id == user_id))
+        if user:
+            user.phone_number = phone_number
+            await session.commit()
+            return True
+        return False
 
 # ------- This part for products ------------
 
