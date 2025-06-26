@@ -14,6 +14,8 @@ class User(Base):
 
     id: Mapped[int]=mapped_column(primary_key=True)
     user_id = mapped_column(BigInteger)
+    name = Column(String, nullable=True) 
+    phone_number = Column(String, nullable=True) 
     language = Column(String, default="uzb")
     cashback_sum = Column(Integer, default=0)
     process_money = Column(Integer, default=0)
