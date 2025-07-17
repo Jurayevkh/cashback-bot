@@ -1,5 +1,5 @@
 from database.models import async_session
-from database.models import User, Products
+from database.models import User, Products, SoldProducts
 from sqlalchemy import select
 
 # -------- Users ---------
@@ -13,6 +13,13 @@ async def set_user(user_id):
             await session.commit()
             return True
         return user
+
+async def isUserExists(user_id: int):
+   
+    async with async_session() as session:
+        user = await session.scalar(select(User).where(User.user_id == user_id))
+        return user if user else False
+    
     
 async def getUser_byId(user_id: int):
     async with async_session() as session:
@@ -53,6 +60,14 @@ async def update_cashback_sum(user_id: int, sum: int = 0, operation: str = "add"
                 user.cashback_sum += sum
             elif operation == "withdraw":
                 user.cashback_sum = 0
+            elif operation == "process_money":
+                user.process_money += user.cashback_sum
+                user.cashback_sum = 0
+            elif operation == "withdraw_process":
+                user.process_money -= sum
+            elif operation == "return_money":
+                user.cashback_sum += user.process_money
+                user.process_money = 0
             else:
                 raise ValueError("Invalid operation. Use 'add' or 'withdraw'.")
             
@@ -117,6 +132,37 @@ async def deleteProduct(product_id: int) -> bool:
 
         if product:
             await session.delete(product)
+            await session.commit()
+            return True
+        return False
+    
+# -------- This part for sold products ---------
+async def getAll_soldProducts():
+    async with async_session() as session:
+        result = await session.execute(select(SoldProducts))
+        products = result.scalars().all()
+        return products
+
+async def addSoldProduct(user_id: int, user_name: str, phone: str, market: str, product_name: str = "null"):
+   
+    async with async_session() as session:
+        sold_product = SoldProducts(
+            user_id=user_id,
+            user_name=user_name,
+            phone=phone,
+            product_name=product_name,
+            market=market
+        )
+        session.add(sold_product)
+        await session.commit()
+        await session.refresh(sold_product)  # Refresh the instance to get the updated data
+        return sold_product
+
+async def update_sold_product_name(sold_product_id: int, product_name: str):
+    async with async_session() as session:
+        sold_product = await session.scalar(select(SoldProducts).where(SoldProducts.id == sold_product_id))
+        if sold_product:
+            sold_product.product_name = product_name
             await session.commit()
             return True
         return False
