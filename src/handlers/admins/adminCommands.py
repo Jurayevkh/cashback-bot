@@ -58,7 +58,7 @@ async def send_users_excel(message: Message, bot: Bot) -> None:
         users = await request.getAll_users()
 
         # Prepare data for the Excel file
-        data = [{"User ID": user.user_id, "Language": user.language, "Cashback": user.cashback_sum} for user in users]
+        data = [{"User ID": user.user_id,"Ism":user.name ,"Telefon":user.phone_number ,"Til": user.language, "Keshbek": user.cashback_sum} for user in users]
         df = pd.DataFrame(data)
 
         # Save the Excel file temporarily
@@ -73,3 +73,22 @@ async def send_users_excel(message: Message, bot: Bot) -> None:
         logger.error(f"Failed to generate or send the Excel file: {e}")
         await message.reply("Foydalanuvchilar ro'yxatini yuborishda xatolik yuz berdi.")
 
+@admin_router.message(Command("sold"))
+async def send_sold_products(message: Message, bot: Bot) -> None:
+    try:
+        sold_products = await request.getAll_soldProducts()
+
+        data = [{"Mahsulot":sp.product_name, "User ID": sp.user_id, "Xaridor":sp.user_name ,"Telefon": sp.phone, "Do'kon": sp.market} for sp in sold_products]
+        df = pd.DataFrame(data)
+
+        # Save the Excel file temporarily
+        file_path = "/tmp/sold_products.xlsx"
+        df.to_excel(file_path, index=False)
+
+        # Send the Excel file as a reply
+        excel_file = FSInputFile(file_path)
+        await bot.send_document(chat_id=message.chat.id, document=excel_file, caption="Sotilgan mahsulotlar ro'yxati")
+
+    except Exception as e:
+        logger.error(f"Failed to generate or send the sold products Excel file: {e}")
+        await message.reply("Sotilgan mahsulotlar ro'yxatini yuborishda xatolik yuz berdi.")
