@@ -24,11 +24,19 @@ async def get_account(message: Message):
     lang = await get_user_language(message.from_user.id)
     user = await request.getUser_byId(message.from_user.id)
     account_balance = user.cashback_sum if user else 0
+    process_money = user.process_money if user else 0
 
     if account_balance <= 0:
-        await message.answer(get_translation("account_balance", lang).format(amount=account_balance))
+        text = get_translation("account_balance", lang).format(amount=account_balance)
+        if process_money >0:
+            text += "\n" + get_translation("process_money", lang).format(amount=process_money)
+        await message.answer(text=text)
     else:
-        await message.answer(get_translation("account_balance", lang).format(amount=account_balance), reply_markup=get_withdraw_keyboard(lang))
+        text = get_translation("account_balance", lang).format(amount=account_balance)
+        if process_money >0:
+            text += "\n" + get_translation("process_money", lang).format(amount=process_money)
+        await message.answer(text=text, reply_markup=get_withdraw_keyboard(lang))
+
 
 @account_router.message(LocalizedTextFilter("withdraw_money"))
 async def withdraw_money(message: Message, state: FSMContext):
@@ -75,6 +83,7 @@ async def confirm_card(message: Message, state: FSMContext, bot: Bot):
         await bot.send_message(chat_id=admin, text=text, reply_markup=keyboard)
         await asyncio.sleep(0.05)
     await message.answer(get_translation("cashback_processing", lang).format(card=card_number), reply_markup=get_main_menu(lang))
+    await request.update_cashback_sum(message.from_user.id, user.cashback_sum, "process_money")
 
 @account_router.message(LocalizedTextFilter("decline"))
 async def decline_card(message: Message, state: FSMContext):
