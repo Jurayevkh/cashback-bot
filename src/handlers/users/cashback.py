@@ -2,8 +2,7 @@ import asyncio
 import uuid
 
 from aiogram import Router, F, Bot
-from aiogram.types import Message
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.fsm.context import FSMContext
 from aiogram.filters import StateFilter
 from keyboards.default.marketsKeyboard import markets
@@ -30,8 +29,12 @@ async def get_cashback(message: Message, state: FSMContext):
 async def get_market(message: Message, state: FSMContext):
     user = await request.getUser_byId(message.from_user.id)
     lang = user.language if user else "uzb"
-    await message.answer(get_translation("send_screenshot", lang), reply_markup=get_cancel_keyboard(lang))
+
+    # Save the selected market in the state
     await state.update_data(market=message.text)
+
+    # Ask the user to send a screenshot of their review
+    await message.answer(get_translation("send_screenshot", lang), reply_markup=get_cancel_keyboard(lang))
     await state.set_state("screenshot")
 
 @cashback_router.message(LocalizedTextFilter("cancel"), StateFilter("screenshot"))
@@ -46,12 +49,16 @@ async def cancel_screenshot(message: Message, state: FSMContext):
 async def get_screenshot(message: Message, state: FSMContext, bot: Bot):
     user = await request.getUser_byId(message.from_user.id)
     lang = user.language if user else "uzb"
+
+    # Retrieve market from state
+    data = await state.get_data()
+    market = data.get("market")
+
     await state.clear()
 
     unique_id = str(uuid.uuid4())[:8]
+    message_store[unique_id] = (message.chat.id, message.from_user.id, market)
 
-    message_store[unique_id] = (message.chat.id, message.from_user.id)
-    
     checkKeyboards = InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(text="Tekshirildi ✅", callback_data=f"acceptReview_{unique_id}"),
@@ -61,7 +68,7 @@ async def get_screenshot(message: Message, state: FSMContext, bot: Bot):
 
     for admin in ADMINS:
         await bot.forward_message(chat_id=admin, from_chat_id=message.chat.id, message_id=message.message_id)
-        await bot.send_message(chat_id=admin, text="Yangi sharh keldi", reply_markup=checkKeyboards)
+        await bot.send_message(chat_id=admin, text=f"Yangi sharh keldi. Market: {market}", reply_markup=checkKeyboards)
         await asyncio.sleep(0.05)
     await message.answer(get_translation("screenshot_received", lang), reply_markup=get_main_menu(lang))
 
