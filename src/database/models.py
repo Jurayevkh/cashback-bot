@@ -30,6 +30,21 @@ class Products(Base):
     id: Mapped[int]=mapped_column(primary_key=True)
     product_name: Mapped[str] = mapped_column(String)
 
+
+class SoldProducts(Base):
+    __tablename__ = "sold_products"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(BigInteger)  # User ID
+    user_name: Mapped[str] = mapped_column(String)  # User name
+    phone: Mapped[str] = mapped_column(String)  # User phone number
+    product_name = Column(String, nullable=True)
+    market: Mapped[str] = mapped_column(String)  # Market name
+
+    __table_args__ = (
+        CheckConstraint('user_id > 0', name='check_user_id_positive'),
+    )
+
 async def async_main():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
