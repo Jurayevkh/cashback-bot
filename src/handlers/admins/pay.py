@@ -4,6 +4,8 @@ from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
 import database.requests as request
 from ..users.account import message_store
+from utils.localization import get_translation
+from utils.user_language import get_user_language
 
 pay_router=Router()
 
@@ -22,8 +24,9 @@ async def send_bill(message:Message, bot:Bot, state:FSMContext):
         sender_chat_id, sender_user_id = message_store.pop(unique_id)
     
     await bot.copy_message(chat_id=sender_chat_id, from_chat_id=message.chat.id, message_id=message.message_id)
-    await request.update_cashback_sum(sender_chat_id,operation="withdraw")
     await message.answer("Chek foydalanuvchiga yuborildi ✅")
+    await request.update_cashback_sum(sender_chat_id,5000,operation="withdraw_process")
+    
     await state.clear()
 
 
@@ -42,6 +45,8 @@ async def send_reason(message:Message, bot:Bot, state:FSMContext):
         sender_chat_id, sender_user_id = message_store.pop(unique_id)
 
     text=f"Sizning keshbek uchun so'rovingiz bekor qilindi❌\n\nSabab: {message.text}"
-    await bot.send_message(chat_id=sender_user_id, text=text)
+    await bot.send_message(chat_id=sender_user_id, text=get_translation("payment_rejected", await get_user_language(sender_user_id)).format(reason=message.text))
     await message.answer(text="Bekor qilinganlik haqida xabar foydalanuvchiga yuborildi!")
+    await request.update_cashback_sum(sender_chat_id, operation="return_money")
+
     await state.clear()
