@@ -15,7 +15,7 @@ async def send_check(callback:CallbackQuery,state:FSMContext ,bot:Bot):
     await state.set_state("bill")
     await state.update_data(unique_id = callback.data.split("_")[1])
     
-@pay_router.message(F.photo, StateFilter("bill"))
+@pay_router.message(StateFilter("bill"))
 async def send_bill(message:Message, bot:Bot, state:FSMContext):
     data = await state.get_data()
     unique_id = data.get("unique_id")
