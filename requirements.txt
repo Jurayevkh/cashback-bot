@@ -2,3 +2,5 @@ aiogram
 environs
 sqlalchemy
 aiosqlite
+pandas
+numpy
