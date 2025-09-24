@@ -26,15 +26,19 @@ async def get_account(message: Message):
     account_balance = user.cashback_sum if user else 0
     process_money = user.process_money if user else 0
 
+    # Format the numbers with periods as thousand separators
+    formatted_balance = f"{account_balance:,.2f}".replace(",", ".")
+    formatted_process_money = f"{process_money:,.2f}".replace(",", ".")
+
     if account_balance <= 0:
-        text = get_translation("account_balance", lang).format(amount=account_balance)
-        if process_money >0:
-            text += "\n" + get_translation("process_money", lang).format(amount=process_money)
+        text = get_translation("account_balance", lang).format(amount=formatted_balance)
+        if process_money > 0:
+            text += "\n" + get_translation("process_money", lang).format(amount=formatted_process_money)
         await message.answer(text=text)
     else:
-        text = get_translation("account_balance", lang).format(amount=account_balance)
-        if process_money >0:
-            text += "\n" + get_translation("process_money", lang).format(amount=process_money)
+        text = get_translation("account_balance", lang).format(amount=formatted_balance)
+        if process_money > 0:
+            text += "\n" + get_translation("process_money", lang).format(amount=formatted_process_money)
         await message.answer(text=text, reply_markup=get_withdraw_keyboard(lang))
 
 
