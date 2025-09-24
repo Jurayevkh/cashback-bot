@@ -10,7 +10,7 @@ from keyboards.inline.changeProducts import get_products
 logger = logging.getLogger(__name__)
 
 review_router = Router()
-CASHBACK_AMOUNT = 5000  
+CASHBACK_AMOUNT = 10000  
 
 async def handle_review(callback: CallbackQuery, bot: Bot, accepted: bool):
     if "_" not in callback.data:

@@ -25,7 +25,7 @@ async def send_bill(message:Message, bot:Bot, state:FSMContext):
     
     await bot.copy_message(chat_id=sender_chat_id, from_chat_id=message.chat.id, message_id=message.message_id)
     await message.answer("Chek foydalanuvchiga yuborildi ✅")
-    await request.update_cashback_sum(sender_chat_id,5000,operation="withdraw_process")
+    await request.update_cashback_sum(sender_chat_id,10000,operation="withdraw_process")
     
     await state.clear()
 
