@@ -29,7 +29,7 @@ async def handle_review(callback: CallbackQuery, bot: Bot, accepted: bool):
     if accepted:
         await bot.send_message(
             chat_id=sender_user_id,
-            text=get_translation("review_accepted", lang_sender).format(amount=CASHBACK_AMOUNT)
+            text=get_translation("review_accepted", lang_sender).format(amount=10.000)
         )
         user = await request.getUser_byId(sender_user_id)
         soldProduct = await request.addSoldProduct(user.user_id, user.name, user.phone_number, market=market)
