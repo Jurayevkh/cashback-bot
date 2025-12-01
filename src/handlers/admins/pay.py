@@ -15,6 +15,14 @@ async def send_check(callback:CallbackQuery,state:FSMContext ,bot:Bot):
     await state.set_state("bill")
     await state.update_data(unique_id = callback.data.split("_")[1])
     
+
+@pay_router.callback_query(F.data.startswith("reject_"))
+async def reject_payment(callback: CallbackQuery, state:FSMContext, bot:Bot):
+    await state.set_state("reason")
+    await callback.message.edit_text("Bekor qilish sababini ko'rsating...")
+    await state.update_data(unique_id = callback.data.split("_")[1])
+
+
 @pay_router.message(StateFilter("bill"))
 async def send_bill(message:Message, bot:Bot, state:FSMContext):
     data = await state.get_data()
@@ -32,11 +40,8 @@ async def send_bill(message:Message, bot:Bot, state:FSMContext):
     await state.clear()
 
 
-@pay_router.callback_query(F.data.startswith("reject_"))
-async def reject_payment(callback: CallbackQuery, state:FSMContext, bot:Bot):
-    await state.set_state("reason")
-    await callback.message.edit_text("Bekor qilish sababini ko'rsating...")
-    await state.update_data(unique_id = callback.data.split("_")[1])
+
+
 
 @pay_router.message(StateFilter("reason"))
 async def send_reason(message:Message, bot:Bot, state:FSMContext):
