@@ -27,13 +27,13 @@ translations = {
 
         "review_rejected": """❌Sizning izohingiz qabul qilinmadi, hurmatli mijoz.
 
-Keshbekni tasdiqlash uchun marketpleysda joylangan sharhingizning skrinshoti kerak.
+Keshbekni tasdiqlash uchun aynan bizning brend mahsulotimizga marketpleysda qoldirgan sharhingizning skrinshoti kerak.
 ❗️Unda quyidagilar aniq ko‘rinishi shart:
-1⃣ baho ★★★★★
-2⃣ mahsulot fotosi
-3⃣ sharh matni
+1️⃣ baho ★★★★★
+2️⃣ mahsulot fotosi
+3️⃣ sharh matni
 
-Iltimos, shu ma’lumotlar aks etgan skrinshotni yuboring. Tushunganingiz uchun rahmat.""",
+Iltimos, bizning mahsulotimizga tegishli sharhingiz aks etgan skrinshotni yuboring. Tushunganingiz uchun rahmat.""",
 
         "ask_name": "📝 Iltimos, ismingizni kiriting:",
         "ask_phone": "📱 Iltimos, telefon raqamingizni yuboring:",
@@ -69,13 +69,13 @@ Iltimos, shu ma’lumotlar aks etgan skrinshotni yuboring. Tushunganingiz uchun 
         "review_accepted": "✅ Your review has been accepted.\n💰 <b>{amount} UZS</b> has been added to your account.",
         "review_rejected": """❌Your review was not accepted, dear customer.
 
-To confirm your cashback, we need a screenshot of your published review on the marketplace.
+To approve your cashback, we require a screenshot of the review you left specifically for our brand’s product on the marketplace.
 ❗️It must clearly show:
-1⃣ the rating ★★★★★
-2⃣ the product photo
-3⃣ the review text
+1️⃣ the rating ★★★★★
+2️⃣ the product photo
+3️⃣ the review text
 
-Please send a screenshot that includes this information. Thank you for your understanding.""",
+Please send a screenshot of your review for our product. Thank you for your understanding.""",
         "ask_name": "📝 Please enter your name:",
         "ask_phone": "📱 Please send your phone number:",
         "send_phone": "📤 Send Phone Number",
@@ -110,14 +110,13 @@ Please send a screenshot that includes this information. Thank you for your unde
         "review_accepted": "✅ Ваш отзыв принят.\n💰 На ваш счет зачислено <b>{amount} сум</b>.",
         "review_rejected": """❌Ваш отзыв не был принят, уважаемый клиент.
 
-Для подтверждения кэшбэка необходим скриншот Вашего опубликованного отзыва на маркетплейсе.
+Для подтверждения кэшбэка необходим скриншот отзыва, оставленного именно на наш брендовый товар на маркетплейсе.
 ❗️В нём должны быть чётко видны:
-1⃣ оценка ★★★★★
-2⃣ фото товара
-3⃣ текст отзыва
+1️⃣ оценка ★★★★★
+2️⃣ фото товара
+3️⃣ текст отзыва
 
-Пожалуйста, отправьте скриншот, содержащий эту информацию. Спасибо за понимание.
-""",
+Пожалуйста, отправьте скриншот Вашего отзыва на наш товар. Спасибо за понимание.""",
         "ask_name": "📝 Пожалуйста, введите ваше имя:",
         "ask_phone": "📱 Пожалуйста, отправьте ваш номер телефона:",
         "send_phone": "📤 Отправить номер телефона",
